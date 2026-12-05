@@ -1,0 +1,49 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Hiring Copilot{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'recruit/app.css' %}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{% url 'pipeline' %}">Hiring<b>Copilot</b></a>
+  {% if user.is_authenticated %}
+  <nav>
+    <a href="{% url 'pipeline' %}">Pipeline</a>
+    <a href="{% url 'candidate_list' %}">Candidates</a>
+    <a href="{% url 'job_list' %}">Jobs</a>
+    <a href="{% url 'document_list' %}">Documents</a>
+    {% if can_write %}<a href="{% url 'import_csv' %}">Import CSV</a>{% endif %}
+  </nav>
+  <div class="who">{{ user.username }} <span class="pill role-{{ role }}">{{ role }}</span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Log out</button></form>
+  </div>
+  {% endif %}
+</header>
+<main>
+  {% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+{% if user.is_authenticated %}
+<button id="chat-toggle" class="chat-fab">Ask AI</button>
+<aside id="chat" class="chat" hidden>
+  <div class="chat-head"><b>Hiring Copilot</b><span class="muted small">live data and documents</span>
+    <button id="chat-close" class="link">Close</button></div>
+  <div id="chat-log" class="chat-log">
+    <div class="msg bot">Ask me about candidates, jobs or your uploaded policies. Try:
+      <div class="suggest">
+        <button>Who can join soon?</button>
+        <button>How many candidates are in each stage?</button>
+        <button>Who has Python skills?</button>
+        <button>What is the relocation allowance?</button>
+      </div>
+    </div>
+  </div>
+  <form id="chat-form" class="chat-form"><input id="chat-input" placeholder="Ask a question..." autocomplete="off" maxlength="500"><button class="btn">Send</button></form>
+</aside>
+<script>window.CSRF="{{ csrf_token }}";window.URLS={chat:"{% url 'api_chat' %}",confirm:"/api/actions/ID/confirm/",reject:"/api/actions/ID/reject/"};</script>
+<script src="{% static 'recruit/chat.js' %}"></script>
+{% endif %}
+</body>
+</html>
