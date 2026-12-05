@@ -268,3 +268,16 @@ class CrudViewTests(TestCase):
         f = SimpleUploadedFile("relocation.txt", b"Relocation allowance is 5000 for engineers who move cities.")
         self.client.post(reverse("document_upload"), {"file": f})
         self.assertTrue(retrieval.search("relocation allowance"))
+
+
+class SearchToolTests(TestCase):
+    def setUp(self):
+        seed()
+        self.ctx = agent.ToolContext(User.objects.get(username="recruiter"))
+
+    def test_sentence_style_name_query_still_finds_person(self):
+        res = agent.tool_search_candidates(self.ctx, text="Mark Priya Nair")
+        self.assertEqual([c["name"] for c in res["candidates"]], ["Priya Nair"])
+
+    def test_nonsense_returns_no_matches(self):
+        self.assertEqual(agent.tool_search_candidates(self.ctx, text="zzzqqq")["result"], "NO_MATCHES")
