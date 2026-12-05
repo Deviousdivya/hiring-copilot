@@ -257,7 +257,14 @@ def chat(user, question, history=None, llm=None):
             else:
                 answer = "I couldn't finish working that out. Please try a simpler question."
         except requests.RequestException as e:
-            answer = f"The AI service is unavailable right now ({e.__class__.__name__}). Please try again."
+            status = getattr(getattr(e, "response", None), "status_code", None)
+            detail = ""
+            if status:
+                try:
+                    detail = " - " + e.response.json().get("error", {}).get("message", "")[:160]
+                except ValueError:
+                    pass
+            answer = f"The AI service is unavailable right now ({e.__class__.__name__} {status or ''}{detail}). Please try again."
 
     answer = answer or IDK
     # Keep only sources that were actually retrieved this turn AND cited. Strip fabricated ids.
