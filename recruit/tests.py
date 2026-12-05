@@ -281,3 +281,13 @@ class SearchToolTests(TestCase):
 
     def test_nonsense_returns_no_matches(self):
         self.assertEqual(agent.tool_search_candidates(self.ctx, text="zzzqqq")["result"], "NO_MATCHES")
+
+
+class CitationNormaliseTests(TestCase):
+    def test_sloppy_citations_become_chips(self):
+        seed()
+        c = Candidate.objects.get(email="priya.nair@example.com")
+        llm = fake_llm([call("get_candidate", {"candidate_id": c.id}), {"content": f"Priya [ C{c.id} ] and again [Source: C{c.id}]."}])
+        out = agent.chat(User.objects.get(username="recruiter"), "tell me about priya", llm=llm)
+        self.assertEqual(out["answer"], f"Priya [C{c.id}] and again [C{c.id}].")
+        self.assertEqual([s["id"] for s in out["sources"]], [f"C{c.id}"])

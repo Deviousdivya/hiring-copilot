@@ -13,7 +13,7 @@ python manage.py migrate
 python manage.py seed                                # demo users, jobs, policy documents, candidates
 set GROQ_API_KEY=your_key                            # export on mac/linux; free key at console.groq.com
 python manage.py runserver
-python manage.py test                                # 31 tests
+python manage.py test                                # 32 tests
 ```
 
 Demo logins (password `demo1234`): `manager`, `recruiter`, `viewer`.

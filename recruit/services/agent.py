@@ -226,6 +226,7 @@ def llm_chat(messages):
 
 
 CITE_RE = re.compile(r"\[(C\d+|J\d+|D\d+#\d+|P)\]")
+LOOSE_CITE_RE = re.compile(r"\[\s*(?:sources?:?\s*)?((?:C\d+|J\d+|D\d+#\d+|P)(?:\s*[,;]\s*(?:C\d+|J\d+|D\d+#\d+|P))*)\s*\]", re.I)
 IDK = "I don't know - I couldn't find that in the candidate data or the uploaded documents."
 
 
@@ -277,6 +278,8 @@ def chat(user, question, history=None, llm=None):
             answer = f"The AI service is unavailable right now ({e.__class__.__name__} {status or ''}{detail}). Please try again."
 
     answer = answer or IDK
+    # Normalise sloppy citations ("[ C2 ]", "[Source: C2, D1#1]") into canonical "[C2] [D1#1]".
+    answer = LOOSE_CITE_RE.sub(lambda m: " ".join(f"[{x.strip().upper()}]" for x in re.split(r"[,;]", m.group(1))), answer)
     # Keep only sources that were actually retrieved this turn AND cited. Strip fabricated ids.
     cited = []
     for sid in CITE_RE.findall(answer):
