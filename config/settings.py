@@ -79,7 +79,7 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 # AI assistant: any OpenAI-compatible chat-completions API (Groq by default)
 LLM_API_KEY = os.environ.get("GROQ_API_KEY") or os.environ.get("LLM_API_KEY", "")
 LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "https://api.groq.com/openai/v1")
-LLM_MODEL = os.environ.get("LLM_MODEL", "llama-3.3-70b-versatile")
+LLM_MODEL = os.environ.get("LLM_MODEL", "openai/gpt-oss-120b")
 
 # Seed demo data on first request when the DB is empty (used on Vercel).
 AUTO_SEED = os.environ.get("AUTO_SEED", "1" if ON_VERCEL else "0") == "1"
