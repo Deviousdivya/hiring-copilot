@@ -62,7 +62,7 @@ Only `stage`, `notes` and `notice_period_days` can ever be proposed; the agent c
 - **Stateless chat.** The browser sends the last few messages each turn; the server keeps no chat state.
 
 ## Deploy (Vercel)
-`api/index.py` is the serverless entrypoint and `vercel.json` rewrites everything to it. Set environment variables in Vercel:
+Vercel auto-detects Django and serves `config/wsgi.py`, which migrates and seeds on cold start. Set environment variables in Vercel:
 
 - `GROQ_API_KEY` (required for the AI)
 - `DJANGO_SECRET_KEY` (any long random string)
